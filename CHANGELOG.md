@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/netwerk-digitaal-erfgoed/workflows/compare/v1.6.1...v1.7.0) (2026-12-02)
+
+
+### Features
+
+* **spec-boilerplate:** show a labelled future change by its label alone ([#82](https://github.com/netwerk-digitaal-erfgoed/workflows/issues/82)) ([db2b404](https://github.com/netwerk-digitaal-erfgoed/workflows/commit/db2b4049380eeb6774be8280274bbb3e02a62e66))
+
 ## [1.6.1](https://github.com/netwerk-digitaal-erfgoed/workflows/compare/v1.6.0...v1.6.1) (2026-11-05)
 
 
