@@ -10,7 +10,11 @@
     one Usage cell also says how many values are allowed, in words, and a change
     to what the values must be is left out of it. Render this partial again with
     `part: 'value-note'` to get only that change, to show next to the expected value.
+    `properties` are the property shapes that the row was merged from, by default
+    the node shape’s own; pass them when the row also takes shapes from elsewhere,
+    such as shapes without a name that target the same class.
 {%- endcomment -%}
+{%- assign shapes = properties | default: nodeShape.property -%}
 {%- assign iri = iri | default: "IRI" -%}
 {%- assign label_lang = lang | default: "en" -%}
 {%- assign alternatives = '' -%}
@@ -26,7 +30,7 @@
     Whether the property is required comes from the shape with the sh:minCount.
 {%- endcomment -%}
 {%- assign requirement = nil -%}
-{%- for shape in nodeShape.property -%}
+{%- for shape in shapes -%}
     {%- if shape.path == property.path and shape.minCount > 0 -%}
         {%- assign requirement = shape -%}
         {%- break -%}
@@ -59,13 +63,19 @@
     {%- endif -%}
     {%- if property['nde:futureChange'] -%}
         {%- assign change = property['nde:futureChange'] -%}
+        {%- comment -%}
+            A change with an rdfs:label names itself, so it is not guessed from its
+            severity and the row’s constraints, which may describe something else.
+        {%- endcomment -%}
+        {%- assign labelled_change = false -%}
+        {%- if change['rdfs:label'] -%}{%- assign labelled_change = true -%}{%- endif -%}
         {%- capture version_link %}<a href="#v{{ change['nde:version'] | split: '.' | first }}">v{{ change['nde:version'] }}</a>{% endcapture -%}
         {%- assign future_min = current_min -%}
         {%- assign future_max = current_max -%}
         {%- if change.minCount -%}{%- assign future_min = change.minCount -%}{%- endif -%}
         {%- if change.maxCount -%}{%- assign future_max = change.maxCount -%}{%- endif -%}
         {%- if becomes_required -%}{%- assign future_min = requirement.minCount -%}{%- endif -%}
-        {%- if change.severity == "Violation" and current_min == 0 and property.maxCount != 0 -%}
+        {%- if change.severity == "Violation" and current_min == 0 and property.maxCount != 0 and labelled_change == false -%}
             {%- unless change.datatype or change.pattern or change.nodeKind or property.datatype or property.pattern or property.nodeKind or property.or or property.not or property.node.pattern -%}
                 {%- assign future_min = 1 -%}
             {%- endunless -%}
@@ -106,7 +116,9 @@
         {% assign change = property['nde:futureChange'] -%}
         {% assign future_text = "" -%}
         {% assign usage_change = false -%}
-        {% if change.datatype -%}
+        {% if labelled_change -%}
+            {%- comment -%} Its label is added with the others on the path below. {%- endcomment -%}
+        {% elsif change.datatype -%}
             {% assign future_text = change.datatype | replace: 'http://www.w3.org/2001/XMLSchema#', 'xsd:' | prepend: 'must be ' -%}
         {% elsif change.pattern -%}
             {% capture future_text %}must match <code>{{ change.pattern }}</code>{% endcapture -%}
@@ -159,7 +171,7 @@
             describe, such as an sh:not rule, names itself in rdfs:label: add the label
             of every such change on the path, and an sh:maxCount that only gets stricter.
         {%- endcomment -%}
-        {%- for shape in nodeShape.property -%}
+        {%- for shape in shapes -%}
             {%- if shape.path != property.path or shape['nde:futureChange'] == nil -%}{%- continue -%}{%- endif -%}
             {%- assign shape_change = shape['nde:futureChange'] -%}
             {%- assign change_label = shape_change['rdfs:label'] | lang: label_lang -%}

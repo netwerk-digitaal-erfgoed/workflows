@@ -146,6 +146,8 @@ To override a partial, track your own file of the same name in git. Because of t
   Pass `combined: true` for a single Usage cell that also says how many values are allowed in words, such as ‘Required, one or more’, instead of a separate Cardinality cell.
   Pass `part: 'value-note'` to get only the change to what the values must be, such as “v2.0: must be IRI”, to show next to an expected value; with `combined`, the Usage cell then leaves it out.
   A path can have several future changes, each in a property shape of its own, while the row shows that of one shape. Give a change that its constraints can’t describe, such as an `sh:not` rule, an `rdfs:label` on its `nde:futureChange`, such as “no x- media type”, and the Usage cell lists the label of every such change on the path. Labels are read in English; pass `lang: 'nl'` for another language.
+  A labelled change is shown by its label alone, so the partial doesn’t also guess from the row’s constraints what it changes, such as that the property becomes required.
+  The partial finds requirements and future changes in the node shape’s own property shapes. When a row also takes shapes from elsewhere, such as shapes without a name that target the same class, pass all of them as `properties`.
   Each future change links to a section with the id `v` and its major version, such as `#v2`, which the spec has to have.
 * `nde-example`: a JSON-LD example and the same triples in Turtle as tabs; see [Examples in JSON-LD and Turtle](#examples-in-json-ld-and-turtle).
 * `nde-value-count`: how many values a property takes, in words, such as “one or more”, from `min`, `max` and `uniqueLang`. `nde-cardinality-and-usage` uses it.
